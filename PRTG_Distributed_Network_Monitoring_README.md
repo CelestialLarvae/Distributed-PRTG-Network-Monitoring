@@ -1469,7 +1469,7 @@ Connectivity was established and confirmed after validating the wireguard policy
 
 ---
 
-## 21. Packet-Level Troubleshooting
+## 20. Packet-Level Troubleshooting
 
 Packet capture provides an additional escalation path when routing tables, firewall rules, and application logs do not fully explain a connectivity problem.
 
@@ -1528,7 +1528,7 @@ Packet capture provides evidence-based troubleshooting rather than relying solel
 
 ---
 
-## 22. OSI Model Troubleshooting Methodology
+## 21. OSI Model Troubleshooting Methodology
 
 The troubleshooting process can be mapped to the OSI model to demonstrate a structured approach to fault isolation.
 
@@ -1552,7 +1552,7 @@ Successful authentication does not guarantee that monitoring data is being colle
 
 ---
 
-## 23. Troubleshooting Summary
+## 22. Troubleshooting Summary
 
 | Problem | Investigation | Result or Remediation |
 |---|---|---|
@@ -1573,7 +1573,7 @@ Successful authentication does not guarantee that monitoring data is being colle
 
 ---
 
-## 24. Security Considerations
+## 23. Security Considerations
 
 Network monitoring infrastructure often requires access to multiple systems and security zones.
 
@@ -1610,7 +1610,7 @@ Persistent scripts should be protected against unauthorized modification and val
 
 ---
 
-## 25. Future Enhancements
+## 24. Future Enhancements
 
 Several improvements could further align this project with enterprise network engineering practices.
 
@@ -1679,7 +1679,7 @@ Configure actionable alerts for:
 
 ---
 
-## 26. Lessons Learned
+## 25. Lessons Learned
 
 This project provided practical experience implementing network monitoring across segmented infrastructure while maintaining existing network security controls.
 
@@ -1701,7 +1701,7 @@ Several key lessons emerged throughout the deployment:
 
 ---
 
-## 27. Conclusion
+## 26. Conclusion
 
 This project demonstrates the design and implementation of a distributed network monitoring architecture across a segmented residential network using enterprise infrastructure principles.
 
