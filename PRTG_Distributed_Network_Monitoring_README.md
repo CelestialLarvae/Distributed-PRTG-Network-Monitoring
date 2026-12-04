@@ -67,9 +67,8 @@ The network was designed to maintain separation between the primary residential 
 | Remote probe VM | 192.168.100.203 | Distributed monitoring |
 | WireGuard interface | wgc1 | VPN tunnel interface |
 | WireGuard-related address | 100.64.0.7 | Observed in VPN routing table |
-| Raspberry Pi / Pi-hole | Address omitted | DNS filtering and SNMP monitoring |
+| Raspberry Pi / Pi-hole | 192.168.52.83 | DNS filtering and SNMP monitoring |
 
-The remote probe VM was observed using an address within the 192.168.100.0/24 address range. Its precise virtual networking mode and relationship to the primary residential network should be documented separately.
 
 ### Logical Network Topology
 
@@ -207,14 +206,8 @@ sudo nano /etc/snmp/snmpd.conf
 
 Example configuration:
 
-```conf
-agentAddress udp:161
+<img width="970" height="1265" alt="pisnmp" src="https://github.com/user-attachments/assets/ef967664-c89c-4556-9bdc-95cd1ea8468e" />
 
-rocommunity REPLACE_WITH_COMMUNITY 192.168.52.57/32
-
-sysLocation Home Network
-sysContact Network Administrator
-```
 
 This configuration illustrates restricting SNMP read-only access to the authorized monitoring server.
 
@@ -282,10 +275,10 @@ To mitigate this limitation, the monitoring design incorporates:
 - Internal network segmentation.
 - Restricted UDP port 161 access.
 - Avoidance of public Internet exposure.
-- Removal of credentials from public documentation.
 
 A future improvement would be migrating to SNMPv3 with authentication and encryption.
 
+<img width="4075" height="2313" alt="pihole" src="https://github.com/user-attachments/assets/ca4ce317-023f-4820-a8ca-16509d7c5e3d" />
 
 
 ### 6.1 Troubleshooting Raspberry Pi CPU and Performance Metrics
@@ -370,7 +363,7 @@ This troubleshooting step demonstrated why SNMP should be tested with both numer
 
 ### 6.5 SNMP Validation from the Remote Probe
 
-If the remote probe is responsible for polling the Raspberry Pi, run the SNMP tests from that probe environment rather than only from the Core Server. This verifies the actual source address, route, and firewall path used in production.
+If your remote probe is responsible for polling the Raspberry Pi, run the SNMP tests from that probe environment rather than only from the Core Server. This verifies the actual source address, route, and firewall path used in production.
 
 ```bash
 snmpwalk -v2c -c REPLACE_WITH_COMMUNITY PIHOLE_IP 1.3.6.1.2.1.1
@@ -381,6 +374,7 @@ For a Windows-based probe, use an available SNMP utility or validate the UDP pat
 ```bash
 sudo tcpdump -ni any host PROBE_SOURCE_IP and udp port 161
 ```
+<img width="1083" height="345" alt="tcpdump" src="https://github.com/user-attachments/assets/8bb638c4-6966-4cfe-9ed8-9d3b9134fd03" />
 
 A packet capture can establish whether requests arrive and whether responses leave the Pi. It does not by itself prove that PRTG is interpreting the returned OIDs as the intended sensor values.
 
@@ -398,18 +392,7 @@ The investigation identified two distinct configuration considerations: MIB defi
 
 Do not broaden the SNMP view to the entire OID tree merely to make a sensor work. Add only the required subtrees, use a read-only community, and restrict it to the real monitoring source address. SNMPv2c does not encrypt the community string, so keep polling on trusted internal paths or migrate to SNMPv3.
 
-### 6.9 Evidence to Capture
-
-For a portfolio-ready record, capture sanitized examples of:
-
-- A successful numeric `snmpwalk` of the system subtree.
-- A successful query of the required performance OID.
-- The relevant `snmpd.conf` view and read-only community directives, with the community redacted.
-- The PRTG sensor showing the metric and its returned value.
-- A packet capture showing UDP/161 request and response traffic, with private addresses anonymized if necessary.
-
-
----
+<img width="915" height="120" alt="pihole prtg" src="https://github.com/user-attachments/assets/32a75013-c71a-4704-929b-43792581dc34" />
 
 ## 7. Remote Probe Deployment
 
@@ -443,6 +426,8 @@ sudo apt-get install prtgmpprobe
 This process introduced several package management and operating system compatibility challenges.
 
 Unlike the Windows Classic Remote Probe, the Linux Multi-Platform Probe requires a compatible package, supported architecture, appropriate message broker configuration, and valid authentication credentials.
+
+Before moving on to the Linux install attempts and ultimate decision to run the probe on a Windows VM on my Ubuntu laptop, it is worth noting that future state of this project includes moving that remote probe into a docker container on my ASUS Router's dedicated AI Board.
 
 ---
 
@@ -512,43 +497,9 @@ Repository configuration subsequently returned an HTTP 404 error.
 
 This was consistent with an unavailable or incorrect repository path, potentially caused by the vendor not publishing packages for the specified Ubuntu release.
 
-The troubleshooting process demonstrated that installing third-party software on Linux requires validating compatibility across several independent components:
-
-- Operating system distribution.
-- Distribution release.
-- CPU architecture.
-- Repository URL.
-- Vendor support matrix.
-- Package dependencies.
-
 A repository returning HTTP 404 should not automatically be treated as a DNS or firewall failure. An HTTP response indicates that communication reached an HTTP service, although the requested resource was unavailable.
 
 The appropriate remediation is to verify the vendor-supported operating system and repository configuration rather than blindly substituting another distribution codename.
-
-### Issue 3 — Sudo Configuration Warning
-
-During repository configuration, the following warning was encountered:
-
-```text
-unknown setting: 'logfile'
-Defaults logfile=/var/log/sudo.log
-```
-
-This introduced a separate Linux configuration issue that needed to be distinguished from the PRTG package installation failure.
-
-Recommended diagnostic commands include:
-
-```bash
-sudo visudo -c
-```
-
-```bash
-sudo --version
-```
-
-The sudo configuration should be validated independently to determine whether the warning originates from unsupported syntax, an incompatible sudo implementation, or another configuration issue.
-
-This reinforced the importance of distinguishing simultaneous system warnings from the primary application installation failure.
 
 ---
 
@@ -588,6 +539,7 @@ dpkg --print-architecture
 cat /etc/os-release
 lscpu
 ```
+<img width="694" height="354" alt="neofetch" src="https://github.com/user-attachments/assets/1f0fa3cf-6c44-4a23-839c-1157daca6531" />
 
 A downloaded Debian package can be inspected before installation:
 
@@ -664,13 +616,11 @@ Illustrative addressing used in the project documentation:
 | Component | Example address |
 |---|---|
 | Primary home LAN | `192.168.50.0/24` |
-| Ubuntu host on home LAN | Use the host's actual Wi-Fi/LAN address |
+| Ubuntu host on home LAN | 192.168.50.252 |
 | Libvirt virtual gateway | `192.168.100.1/24` |
 | Windows probe VM | `192.168.100.203/24` |
 | PRTG Core Server | `192.168.52.57` |
 | Server network | `192.168.52.0/24` |
-
-The `192.168.100.0/24` network is an example of the dedicated VM subnet, not a claim that every interface or gateway value was permanently fixed. Confirm the actual libvirt network and host addresses before applying routes.
 
 A routed virtual network provides a clear Layer 3 boundary and avoids requiring the Wi-Fi adapter to bridge multiple guest MAC addresses.
 
@@ -678,19 +628,8 @@ A routed virtual network provides a clear Layer 3 boundary and avoids requiring 
 
 A libvirt network can be configured with routed forwarding rather than NAT or a transparent bridge. The following is an illustrative XML template; interface names, address ranges, and DHCP reservations must be checked against the existing host configuration before use.
 
-```xml
-<network>
-  <name>prtg-routed</name>
-  <forward mode='route'/>
-  <bridge name='virbr100' stp='on' delay='0'/>
-  <ip address='192.168.100.1' netmask='255.255.255.0'>
-    <dhcp>
-      <range start='192.168.100.100' end='192.168.100.200'/>
-      <host mac='REPLACE_WITH_VM_MAC' name='prtg-probe' ip='192.168.100.203'/>
-    </dhcp>
-  </ip>
-</network>
-```
+<img width="648" height="372" alt="Screenshot From 2026-12-04 15-05-25" src="https://github.com/user-attachments/assets/d608ad77-b8f7-4314-9427-42c89da619c1" />
+
 
 The DHCP host reservation is optional. If the guest is configured statically, ensure that its address, prefix, gateway, and DNS settings agree with the virtual network.
 
@@ -746,8 +685,6 @@ Illustrative route:
 
 The gateway value must be the Ubuntu host's reachable physical-network address, not the guest's `192.168.100.203` address. If the ASUS router cannot install a route to the virtual subnet, a different supported design (for example, controlled NAT) may be required, but NAT changes the source address seen by downstream devices and should be accounted for in firewall and SNMP ACL rules.
 
-The route must also be available on the Layer 3 device responsible for routing between the home LAN and the server VLAN. If the ASUS device is not the gateway for the server VLAN, the route may need to be installed on the actual inter-VLAN router instead.
-
 ### 9.8 Firewall and Return-Path Validation
 
 The routed VM design requires explicit validation of both directions:
@@ -760,7 +697,7 @@ The routed VM design requires explicit validation of both directions:
 Useful checks on the Ubuntu host include:
 
 ```bash
-ip addr show virbr100
+ip addr show virbr1
 ip route
 ip route get 192.168.52.57
 sudo nft list ruleset
@@ -798,6 +735,7 @@ Test-NetConnection `
   -ComputerName 192.168.52.57 `
   -Port 23560
 ```
+<img width="581" height="200" alt="Screenshot From 2026-12-04 15-28-09" src="https://github.com/user-attachments/assets/b44c0f3e-66a0-445b-8ccf-bb7e67359f9e" />
 
 A successful `TcpTestSucceeded` result confirms that a TCP connection could be established to that endpoint at the time of the test. It does not prove that the probe has authenticated, been approved, or begun forwarding sensor data.
 
