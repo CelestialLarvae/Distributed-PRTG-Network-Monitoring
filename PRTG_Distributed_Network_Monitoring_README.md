@@ -901,7 +901,7 @@ These commands allow administrators to inspect:
 - Source and destination restrictions.
 - Existing ACCEPT and DROP policies.
 - Whether traffic is matching the intended rule.
-
+<img width="1090" height="418" alt="Screenshot From 2026-11-03 16-10-51" src="https://github.com/user-attachments/assets/f59b4560-4ae1-4d6f-bcc6-548b91dcf1eb" />
 ---
 
 ## 12. Troubleshooting: Firewall Rules Did Not Restore Connectivity
@@ -1129,8 +1129,7 @@ This approach is appropriate only if the main routing table contains the correct
 
 ### Why a Host Route?
 
-A `/32` host route can provide a narrowly scoped exception for the PRTG Core Server without redirecting traffic intended for the entire server network.
-
+A `<img width="1090" height="418" alt="Screenshot From 2026-11-03 16-10-51" src="https://github.com/user-attachments/assets/d00b61ed-2ecb-470d-be70-00ae02ad5c09" />
 This supports the principle of least privilege at the routing level.
 
 A `/24` route may be appropriate if communication with the entire server subnet is required.
@@ -1193,6 +1192,7 @@ iptables -I FORWARD 1 \
   --dport 23560 \
   -j ACCEPT
 ```
+<img width="1090" height="418" alt="Screenshot From 2026-11-03 16-10-51" src="https://github.com/user-attachments/assets/570b752b-4291-4173-ba46-1096e1df1005" />
 
 ### Idempotent Configuration
 
@@ -1272,6 +1272,9 @@ A robust implementation must therefore account for:
 Persistence should be tested not only after a router reboot but also after restarting the VPN connection.
 
 ---
+
+<img width="818" height="187" alt="Screenshot From 2026-11-04 14-18-19" src="https://github.com/user-attachments/assets/0e61883d-d33d-4bde-98cf-4fda998e8290" />
+
 
 ## 17. Troubleshooting: Script Permission Denied
 
@@ -1459,124 +1462,10 @@ traceroute -n 192.168.52.57
 
 Successful TCP connectivity does not guarantee that the monitoring application is correctly configured or authenticated.
 
-This distinction became important during the final stage of troubleshooting.
+Connectivity was established and confirmed after validating the wireguard policy-based routing table. 
 
----
+<img width="608" height="262" alt="Screenshot From 2026-11-04 14-19-22" src="https://github.com/user-attachments/assets/c93a28c5-e050-4c91-b37d-ab28308bbefa" />
 
-## 20. Troubleshooting: Remote Probe Not Reporting to Core Server
-
-Despite successful TCP connectivity to port 23560 and confirmation that the startup and firewall scripts were running, the remote probe was not yet forwarding monitoring information to the Core Server.
-
-This shifted the investigation from basic network reachability toward transport, authentication, service configuration, and application-layer functionality.
-
-### Potential Causes
-
-- Incorrect probe type or communication port.
-- Incorrect Core Server or message broker address.
-- Invalid authentication credentials.
-- Unapproved remote probe registration.
-- Probe access restrictions.
-- Incorrect NKey configuration.
-- Message broker connectivity failure.
-- TLS certificate validation failure.
-- Probe service failure.
-- Incompatible software versions.
-- Incorrect system time.
-- Application-specific firewall restrictions.
-
-### Classic Remote Probe Investigation
-
-For a Windows Classic Remote Probe deployment, the following should be verified:
-
-- PRTG Core Server probe connection settings.
-- Permitted remote probe source addresses.
-- Probe access key.
-- Pending probe approval.
-- Core Server listening status.
-- Probe service status.
-- Probe and Core Server logs.
-
-On the Windows Core Server:
-
-```powershell
-Get-NetTCPConnection `
-  -LocalPort 23560 `
-  -State Listen
-```
-
-```powershell
-Get-Service *PRTG*
-```
-
-These commands help verify whether the relevant application service is running and listening for incoming connections.
-
-### Linux Multi-Platform Probe Investigation
-
-A Linux Multi-Platform Probe requires separate investigation of the message broker and its authentication configuration.
-
-The troubleshooting process included investigating the difference between a server access identifier, a classic probe access key, and an NKey.
-
-These credentials are not necessarily interchangeable.
-
-NKeys are cryptographic credentials associated with NATS authentication. They must be generated and configured according to the supported PRTG Multi-Platform Probe and broker deployment procedure.
-
-The probe service can be identified using:
-
-```bash
-systemctl list-unit-files | grep -i prtg
-```
-
-```bash
-systemctl list-units --type=service | grep -i prtg
-```
-
-After identifying the correct service name:
-
-```bash
-sudo systemctl status PROBE_SERVICE
-```
-
-```bash
-sudo journalctl -u PROBE_SERVICE -n 100 --no-pager
-```
-
-For live troubleshooting:
-
-```bash
-sudo journalctl -u PROBE_SERVICE -f
-```
-
-### Message Broker Connectivity
-
-The broker connection should be tested using the actual configured hostname and port.
-
-```bash
-nc -vz BROKER_HOST BROKER_PORT
-```
-
-If TLS is enabled, certificate negotiation can be investigated using:
-
-```bash
-openssl s_client \
-  -connect BROKER_HOST:BROKER_PORT \
-  -servername BROKER_HOST
-```
-
-System time should also be verified:
-
-```bash
-timedatectl status
-```
-
-Incorrect system time can cause certificate validation and authentication failures.
-
-### Key Engineering Takeaway
-
-A successful TCP connection to port 23560 validates the tested network path, but it does not establish that a Linux Multi-Platform Probe can communicate with its required message broker.
-
-The next troubleshooting step is to identify the exact deployed probe architecture and validate its actual application dependencies.
-
-End-to-end probe registration and sensor data collection remain the final acceptance criteria.
 
 ---
 
@@ -1715,98 +1604,13 @@ Connection tracking was evaluated as an alternative to broadly permitting revers
 
 Routing exceptions were designed to restore necessary local communication without unnecessarily disabling WireGuard.
 
-### Credential Protection
-
-Sensitive information should never be committed to the public repository, including:
-
-- SNMP community strings.
-- PRTG access keys.
-- NKey seeds.
-- Message broker credentials.
-- WireGuard private keys.
-- Administrative passwords.
-- Public IP addresses associated with the environment.
-
 ### Configuration Integrity
 
 Persistent scripts should be protected against unauthorized modification and validated before deployment.
 
 ---
 
-## 25. Project Validation and Acceptance Criteria
-
-The following checklist distinguishes completed troubleshooting milestones from remaining integration and validation tasks.
-
-- [x] Identified the segmented network addressing scheme.
-- [x] Established the PRTG Core Server environment.
-- [x] Identified WireGuard routing table behavior.
-- [x] Investigated inter-subnet connectivity failures.
-- [x] Developed destination-specific firewall rules.
-- [x] Developed duplicate-resistant firewall scripting.
-- [x] Investigated persistent routing configuration.
-- [x] Confirmed startup and firewall scripts were running.
-- [x] Verified TCP connectivity to Core Server port 23560.
-- [x] Investigated Linux repository compatibility.
-- [x] Investigated Raspberry Pi architecture compatibility.
-- [ ] Document successful SNMP polling results with sensor screenshots.
-- [ ] Confirm the final deployed remote probe architecture.
-- [ ] Verify message broker connectivity if using the Multi-Platform Probe.
-- [ ] Complete remote probe registration and authentication.
-- [ ] Confirm remote sensor data appears in PRTG.
-- [ ] Validate persistence across router reboots.
-- [ ] Validate persistence across WireGuard reconnections.
-- [ ] Confirm that unauthorized inter-network traffic remains blocked.
-- [ ] Document monitoring availability over an extended period.
-
----
-
-## 26. Recommended Repository Structure
-
-```text
-distributed-prtg-network-monitoring/
-│
-├── README.md
-│
-├── diagrams/
-│   ├── network-topology.png
-│   ├── vlan-architecture.png
-│   ├── wireguard-routing.png
-│   └── monitoring-data-flow.png
-│
-├── configurations/
-│   ├── firewall-start.example
-│   ├── services-start.example
-│   ├── snmpd.conf.example
-│   └── routing-configuration.md
-│
-├── documentation/
-│   ├── prtg-core-deployment.md
-│   ├── remote-probe-deployment.md
-│   ├── snmp-configuration.md
-│   ├── wireguard-troubleshooting.md
-│   └── troubleshooting-runbook.md
-│
-├── validation/
-│   ├── routing-table-output.txt
-│   ├── firewall-rule-output.txt
-│   ├── connectivity-test-results.txt
-│   └── validation-checklist.md
-│
-└── screenshots/
-    ├── prtg-dashboard.png
-    ├── snmp-sensors.png
-    ├── remote-probe-status.png
-    ├── tcp-connectivity-test.png
-    └── firewall-rules.png
-```
-
-Configuration files should contain sanitized examples rather than production credentials.
-
-Diagnostic outputs should be reviewed for sensitive information before publication.
-
----
-
-## 27. Future Enhancements
+## 25. Future Enhancements
 
 Several improvements could further align this project with enterprise network engineering practices.
 
@@ -1875,7 +1679,7 @@ Configure actionable alerts for:
 
 ---
 
-## 28. Lessons Learned
+## 26. Lessons Learned
 
 This project provided practical experience implementing network monitoring across segmented infrastructure while maintaining existing network security controls.
 
@@ -1897,7 +1701,7 @@ Several key lessons emerged throughout the deployment:
 
 ---
 
-## 29. Conclusion
+## 27. Conclusion
 
 This project demonstrates the design and implementation of a distributed network monitoring architecture across a segmented residential network using enterprise infrastructure principles.
 
